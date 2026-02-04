@@ -12,26 +12,23 @@
         <h5 class="mb-4" style="color: var(--text-primary); font-weight: 600;">
             <i class="bi bi-funnel me-2"></i>Filter Laporan
         </h5>
-        <form class="row g-3">
+        <form method="GET" action="{{ route('admin.laporan.absensi') }}" class="row g-3">
             <div class="col-md-4">
                 <label class="form-label">Bulan</label>
-                <input type="month" class="form-control" value="{{ date('Y-m') }}">
+                <input type="month" class="form-control" name="bulan" value="{{ request('bulan', date('Y-m')) }}">
             </div>
             <div class="col-md-4">
                 <label class="form-label">Divisi</label>
-                <select class="form-select">
-                    <option>Semua Divisi</option>
-                    <option>IT</option>
-                    <option>HR</option>
-                    <option>Finance</option>
+                <select class="form-select" name="divisi">
+                    <option value="">Semua Divisi</option>
+                    <option value="IT" {{ request('divisi') == 'IT' ? 'selected' : '' }}>IT</option>
+                    <option value="HR" {{ request('divisi') == 'HR' ? 'selected' : '' }}>HR</option>
+                    <option value="Finance" {{ request('divisi') == 'Finance' ? 'selected' : '' }}>Finance</option>
                 </select>
             </div>
             <div class="col-md-4 d-flex align-items-end gap-2">
                 <button type="submit" class="btn btn-primary-custom flex-fill">
                     <i class="bi bi-search me-2"></i>Tampilkan
-                </button>
-                <button type="button" class="btn btn-success-custom">
-                    <i class="bi bi-file-earmark-excel"></i>
                 </button>
             </div>
         </form>
@@ -43,7 +40,8 @@
                 <i class="bi bi-table me-2"></i>Data Laporan
             </h5>
             <span style="color: var(--text-secondary); font-size: 0.9rem;">
-                Periode: Februari 2026
+                Periode:
+                {{ request('bulan') ? \Carbon\Carbon::createFromFormat('Y-m', request('bulan'))->translatedFormat('F Y') : 'Semua Periode' }}
             </span>
         </div>
 
@@ -62,97 +60,31 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr>
-                        <td style="color: var(--text-primary); font-weight: 500;">EMP001</td>
-                        <td style="color: var(--text-primary); font-weight: 500;">Budi Santoso</td>
-                        <td>IT</td>
-                        <td><span class="badge-custom badge-success">20</span></td>
-                        <td><span class="badge-custom badge-warning">2</span></td>
-                        <td><span class="badge-custom badge-info">1</span></td>
-                        <td><span class="badge-custom badge-danger">0</span></td>
-                        <td>
-                            <div class="d-flex align-items-center gap-2">
-                                <div
-                                    style="
-                                flex: 1;
-                                height: 8px;
-                                background: var(--border);
-                                border-radius: 4px;
-                                overflow: hidden;
-                            ">
-                                    <div
-                                        style="
-                                    width: 95%;
-                                    height: 100%;
-                                    background: linear-gradient(90deg, var(--success), #00B386);
-                                ">
+                    @foreach ($laporan as $row)
+                        <tr>
+                            <td>{{ $row['nik'] }}</td>
+                            <td>{{ $row['nama'] }}</td>
+                            <td>{{ $row['divisi'] }}</td>
+
+                            <td><span class="badge-custom badge-success">{{ $row['hadir'] }}</span></td>
+                            <td><span class="badge-custom badge-warning">{{ $row['terlambat'] }}</span></td>
+                            <td><span class="badge-custom badge-info">{{ $row['izin'] }}</span></td>
+                            <td><span class="badge-custom badge-danger">{{ $row['alfa'] }}</span></td>
+
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div style="flex:1;height:8px;background:var(--border);border-radius:4px;">
+                                        <div
+                                            style="width: {{ $row['persen'] }}%;height:100%;background:linear-gradient(90deg,var(--success),#00B386);">
+                                        </div>
                                     </div>
+                                    <span style="font-weight:600">{{ $row['persen'] }}%</span>
                                 </div>
-                                <span style="color: var(--text-primary); font-weight: 600; min-width: 45px;">95%</span>
-                            </div>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td style="color: var(--text-primary); font-weight: 500;">EMP002</td>
-                        <td style="color: var(--text-primary); font-weight: 500;">Ahmad Rizki</td>
-                        <td>HR</td>
-                        <td><span class="badge-custom badge-success">18</span></td>
-                        <td><span class="badge-custom badge-warning">3</span></td>
-                        <td><span class="badge-custom badge-info">2</span></td>
-                        <td><span class="badge-custom badge-danger">1</span></td>
-                        <td>
-                            <div class="d-flex align-items-center gap-2">
-                                <div
-                                    style="
-                                flex: 1;
-                                height: 8px;
-                                background: var(--border);
-                                border-radius: 4px;
-                                overflow: hidden;
-                            ">
-                                    <div
-                                        style="
-                                    width: 87%;
-                                    height: 100%;
-                                    background: linear-gradient(90deg, var(--warning), #E5A700);
-                                ">
-                                    </div>
-                                </div>
-                                <span style="color: var(--text-primary); font-weight: 600; min-width: 45px;">87%</span>
-                            </div>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td style="color: var(--text-primary); font-weight: 500;">EMP003</td>
-                        <td style="color: var(--text-primary); font-weight: 500;">Siti Nurjanah</td>
-                        <td>Finance</td>
-                        <td><span class="badge-custom badge-success">22</span></td>
-                        <td><span class="badge-custom badge-warning">1</span></td>
-                        <td><span class="badge-custom badge-info">0</span></td>
-                        <td><span class="badge-custom badge-danger">0</span></td>
-                        <td>
-                            <div class="d-flex align-items-center gap-2">
-                                <div
-                                    style="
-                                flex: 1;
-                                height: 8px;
-                                background: var(--border);
-                                border-radius: 4px;
-                                overflow: hidden;
-                            ">
-                                    <div
-                                        style="
-                                    width: 100%;
-                                    height: 100%;
-                                    background: linear-gradient(90deg, var(--success), #00B386);
-                                ">
-                                    </div>
-                                </div>
-                                <span style="color: var(--text-primary); font-weight: 600; min-width: 45px;">100%</span>
-                            </div>
-                        </td>
-                    </tr>
+                            </td>
+                        </tr>
+                    @endforeach
                 </tbody>
+
             </table>
         </div>
 

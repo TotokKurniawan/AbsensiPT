@@ -15,7 +15,8 @@ class IzinCuti extends Model
         'tanggal_mulai',
         'tanggal_selesai',
         'alasan',
-        'status'
+        'status',
+        'file'
     ];
 
     public function karyawan()

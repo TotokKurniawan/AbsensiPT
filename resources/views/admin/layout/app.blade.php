@@ -654,6 +654,7 @@
             }
         }
     </style>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
 
 <body>
@@ -675,6 +676,7 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    @include('shared.popup.sweetalert')
     <script>
         // Add mouse move effect for background gradients
         document.addEventListener('mousemove', (e) => {
@@ -690,6 +692,23 @@
                 gradient.style.transform = `translate(${xOffset}px, ${yOffset}px)`;
             });
         });
+    </script>
+    <script>
+        function confirmDelete(btn) {
+            Swal.fire({
+                title: 'Yakin hapus?',
+                text: 'Data tidak bisa dikembalikan!',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#FF3366',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Ya, hapus!'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    btn.closest('form').submit();
+                }
+            });
+        }
     </script>
 </body>
 

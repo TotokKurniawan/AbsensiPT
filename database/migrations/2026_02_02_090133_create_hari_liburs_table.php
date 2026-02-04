@@ -12,12 +12,13 @@ return new class extends Migration
             $table->id();
             $table->date('tanggal')->unique();
             $table->string('keterangan');
+            $table->enum('jenis', ['nasional', 'perusahaan']);
             $table->timestamps();
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('hari_liburs');
+        Schema::dropIfExists('hari_libur');
     }
 };

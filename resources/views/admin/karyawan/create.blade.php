@@ -15,7 +15,7 @@
                     <i class="bi bi-person-plus me-2"></i>Form Tambah Karyawan
                 </h5>
 
-                <form method="POST" action="#">
+                <form method="POST" action="{{ route('admin.karyawan.store') }}">
                     @csrf
 
                     <div class="row mb-4">
@@ -71,6 +71,24 @@
                                 <option value="Marketing">Marketing</option>
                             </select>
                         </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="jenis_kelamin" class="form-label">Jenis Kelamin</label>
+                        <select name="jenis_kelamin" id="jenis_kelamin" class="form-control" required>
+                            <option value="">-- Pilih Jenis Kelamin --</option>
+                            <option value="laki-laki"
+                                {{ old('jenis_kelamin', $data->jenis_kelamin ?? '') == 'laki-laki' ? 'selected' : '' }}>
+                                Laki-laki
+                            </option>
+                            <option value="perempuan"
+                                {{ old('jenis_kelamin', $data->jenis_kelamin ?? '') == 'perempuan' ? 'selected' : '' }}>
+                                Perempuan
+                            </option>
+                        </select>
+
+                        @error('jenis_kelamin')
+                            <small class="text-danger">{{ $message }}</small>
+                        @enderror
                     </div>
 
                     <div class="mb-4">

@@ -30,8 +30,9 @@
                     Menunggu
                 </div>
                 <div style="color: var(--text-primary); font-weight: 700; font-size: 1.5rem;">
-                    5
+                    {{ $menunggu }}
                 </div>
+
             </div>
         </div>
 
@@ -56,7 +57,7 @@
                     Disetujui
                 </div>
                 <div style="color: var(--text-primary); font-weight: 700; font-size: 1.5rem;">
-                    23
+                    {{ $disetujui }}
                 </div>
             </div>
         </div>
@@ -82,7 +83,7 @@
                     Ditolak
                 </div>
                 <div style="color: var(--text-primary); font-weight: 700; font-size: 1.5rem;">
-                    3
+                    {{ $ditolak }}
                 </div>
             </div>
         </div>
@@ -108,7 +109,7 @@
                     Total
                 </div>
                 <div style="color: var(--text-primary); font-weight: 700; font-size: 1.5rem;">
-                    31
+                    {{ $total }}
                 </div>
             </div>
         </div>
@@ -119,14 +120,6 @@
             <h5 style="color: var(--text-primary); font-weight: 600; margin: 0;">
                 <i class="bi bi-file-earmark-text me-2"></i>Daftar Pengajuan
             </h5>
-            <div class="d-flex gap-2">
-                <select class="form-select" style="width: auto; min-width: 150px;">
-                    <option>Semua Status</option>
-                    <option>Menunggu</option>
-                    <option>Disetujui</option>
-                    <option>Ditolak</option>
-                </select>
-            </div>
         </div>
 
         <div class="table-responsive">
@@ -142,55 +135,73 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr>
-                        <td style="color: var(--text-primary); font-weight: 500;">Budi Santoso</td>
-                        <td><span class="badge-custom badge-info">Cuti</span></td>
-                        <td>10 Jan - 12 Jan 2026</td>
-                        <td>Keperluan keluarga</td>
-                        <td><span class="badge-custom badge-warning">Menunggu</span></td>
-                        <td>
-                            <button class="btn btn-sm btn-success-custom" style="padding: 0.5rem 1rem;">
-                                <i class="bi bi-check-lg"></i> Setujui
-                            </button>
-                            <button class="btn btn-sm btn-danger-custom" style="padding: 0.5rem 1rem;">
-                                <i class="bi bi-x-lg"></i> Tolak
-                            </button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td style="color: var(--text-primary); font-weight: 500;">Ahmad Rizki</td>
-                        <td><span class="badge-custom badge-danger">Sakit</span></td>
-                        <td>08 Jan - 08 Jan 2026</td>
-                        <td>Sakit demam</td>
-                        <td><span class="badge-custom badge-success">Disetujui</span></td>
-                        <td>
-                            <button class="btn btn-sm"
-                                style="
-                            background: rgba(0, 102, 255, 0.1);
-                            color: var(--primary);
-                            border: none;
-                            padding: 0.5rem 1rem;
-                            border-radius: 8px;
-                        ">
-                                <i class="bi bi-eye"></i> Detail
-                            </button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td style="color: var(--text-primary); font-weight: 500;">Siti Nurjanah</td>
-                        <td><span class="badge-custom badge-warning">Izin</span></td>
-                        <td>05 Jan - 05 Jan 2026</td>
-                        <td>Urusan keluarga</td>
-                        <td><span class="badge-custom badge-warning">Menunggu</span></td>
-                        <td>
-                            <button class="btn btn-sm btn-success-custom" style="padding: 0.5rem 1rem;">
-                                <i class="bi bi-check-lg"></i> Setujui
-                            </button>
-                            <button class="btn btn-sm btn-danger-custom" style="padding: 0.5rem 1rem;">
-                                <i class="bi bi-x-lg"></i> Tolak
-                            </button>
-                        </td>
-                    </tr>
+                    @forelse ($pengajuan as $item)
+                        <tr>
+                            <td style="color: var(--text-primary); font-weight: 500;">
+                                {{ $item->karyawan->nama }}
+                            </td>
+
+                            <td>
+                                <span
+                                    class="badge-custom
+                    @if ($item->jenis == 'Cuti') badge-info
+                    @elseif ($item->jenis == 'Sakit') badge-danger
+                    @else badge-warning @endif
+                ">
+                                    {{ $item->jenis }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {{ \Carbon\Carbon::parse($item->tanggal_mulai)->format('d M Y') }}
+                                -
+                                {{ \Carbon\Carbon::parse($item->tanggal_selesai)->format('d M Y') }}
+                            </td>
+
+                            <td>{{ $item->alasan }}</td>
+
+                            <td>
+                                <span
+                                    class="badge-custom
+                    @if ($item->status == 'Menunggu') badge-warning
+                    @elseif ($item->status == 'Disetujui') badge-success
+                    @else badge-danger @endif
+                ">
+                                    {{ $item->status }}
+                                </span>
+                            </td>
+
+                            <td>
+                                @if ($item->status == 'Menunggu')
+                                    <form action="{{ route('admin.pengajuan.setujui', $item->id) }}" method="POST"
+                                        class="d-inline">
+                                        @csrf
+                                        @method('PUT')
+                                        <button class="btn btn-sm btn-success-custom">
+                                            <i class="bi bi-check-lg"></i> Setujui
+                                        </button>
+                                    </form>
+
+                                    <form action="{{ route('admin.pengajuan.tolak', $item->id) }}" method="POST"
+                                        class="d-inline">
+                                        @csrf
+                                        @method('PUT')
+                                        <button class="btn btn-sm btn-danger-custom">
+                                            <i class="bi bi-x-lg"></i> Tolak
+                                        </button>
+                                    </form>
+                                @else
+                                    <span class="text-muted">Selesai</span>
+                                @endif
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="text-center text-muted">
+                                Belum ada pengajuan
+                            </td>
+                        </tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>

@@ -54,7 +54,15 @@
                                 Status Absen Hari Ini
                             </div>
                             <div style="color: var(--text-primary); font-weight: 600; font-size: 1.1rem;">
-                                <span class="badge-custom badge-success">Sudah Absen Masuk</span>
+                                @if ($absensiHariIni)
+                                    <span class="badge-custom badge-success">
+                                        Sudah Absen Masuk
+                                    </span>
+                                @else
+                                    <span class="badge-custom badge-warning">
+                                        Belum Absen
+                                    </span>
+                                @endif
                             </div>
                         </div>
                         <div class="col-md-6">
@@ -67,8 +75,7 @@
                         </div>
                     </div>
                 </div>
-
-                <form method="POST" action="#">
+                <form method="POST" action="{{ route('karyawan.absensi.store') }}">
                     @csrf
                     <div class="d-flex gap-3 justify-content-center flex-wrap">
                         <button type="submit" name="type" value="masuk" class="btn-custom btn-success-custom"
@@ -103,104 +110,6 @@
                         Jam kerja: <strong style="color: var(--text-primary);">08:00 - 17:00</strong> |
                         Toleransi keterlambatan: <strong style="color: var(--text-primary);">15 menit</strong>
                     </span>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="row mt-4">
-        <div class="col-lg-8 mx-auto">
-            <div class="custom-card">
-                <h5 class="mb-4" style="color: var(--text-primary); font-weight: 600;">
-                    <i class="bi bi-graph-up me-2"></i>Statistik Minggu Ini
-                </h5>
-                <div class="row text-center">
-                    <div class="col-6 col-md-3 mb-3">
-                        <div class="stat-mini">
-                            <div class="stat-mini-icon mb-2"
-                                style="
-                            width: 50px;
-                            height: 50px;
-                            border-radius: 12px;
-                            background: rgba(0, 217, 163, 0.15);
-                            color: var(--success);
-                            display: flex;
-                            align-items: center;
-                            justify-content: center;
-                            margin: 0 auto;
-                            font-size: 1.5rem;
-                        ">
-                                <i class="bi bi-check-lg"></i>
-                            </div>
-                            <div style="color: var(--text-secondary); font-size: 0.8rem; margin-bottom: 0.25rem;">Hadir
-                            </div>
-                            <div style="color: var(--text-primary); font-weight: 700; font-size: 1.5rem;">5</div>
-                        </div>
-                    </div>
-                    <div class="col-6 col-md-3 mb-3">
-                        <div class="stat-mini">
-                            <div class="stat-mini-icon mb-2"
-                                style="
-                            width: 50px;
-                            height: 50px;
-                            border-radius: 12px;
-                            background: rgba(255, 184, 0, 0.15);
-                            color: var(--warning);
-                            display: flex;
-                            align-items: center;
-                            justify-content: center;
-                            margin: 0 auto;
-                            font-size: 1.5rem;
-                        ">
-                                <i class="bi bi-clock"></i>
-                            </div>
-                            <div style="color: var(--text-secondary); font-size: 0.8rem; margin-bottom: 0.25rem;">Terlambat
-                            </div>
-                            <div style="color: var(--text-primary); font-weight: 700; font-size: 1.5rem;">1</div>
-                        </div>
-                    </div>
-                    <div class="col-6 col-md-3 mb-3">
-                        <div class="stat-mini">
-                            <div class="stat-mini-icon mb-2"
-                                style="
-                            width: 50px;
-                            height: 50px;
-                            border-radius: 12px;
-                            background: rgba(0, 168, 255, 0.15);
-                            color: var(--info);
-                            display: flex;
-                            align-items: center;
-                            justify-content: center;
-                            margin: 0 auto;
-                            font-size: 1.5rem;
-                        ">
-                                <i class="bi bi-file-text"></i>
-                            </div>
-                            <div style="color: var(--text-secondary); font-size: 0.8rem; margin-bottom: 0.25rem;">Izin</div>
-                            <div style="color: var(--text-primary); font-weight: 700; font-size: 1.5rem;">0</div>
-                        </div>
-                    </div>
-                    <div class="col-6 col-md-3 mb-3">
-                        <div class="stat-mini">
-                            <div class="stat-mini-icon mb-2"
-                                style="
-                            width: 50px;
-                            height: 50px;
-                            border-radius: 12px;
-                            background: rgba(255, 51, 102, 0.15);
-                            color: var(--danger);
-                            display: flex;
-                            align-items: center;
-                            justify-content: center;
-                            margin: 0 auto;
-                            font-size: 1.5rem;
-                        ">
-                                <i class="bi bi-x-lg"></i>
-                            </div>
-                            <div style="color: var(--text-secondary); font-size: 0.8rem; margin-bottom: 0.25rem;">Alfa</div>
-                            <div style="color: var(--text-primary); font-weight: 700; font-size: 1.5rem;">0</div>
-                        </div>
-                    </div>
                 </div>
             </div>
         </div>

@@ -14,8 +14,7 @@
                 <h5 class="mb-4" style="color: var(--text-primary); font-weight: 600;">
                     <i class="bi bi-pencil-square me-2"></i>Form Edit User
                 </h5>
-
-                <form method="POST" action="#">
+                <form method="POST" action="{{ route('admin.user.update', $user->id) }}">
                     @csrf
                     @method('PUT')
 

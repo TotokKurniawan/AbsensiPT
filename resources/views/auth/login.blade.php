@@ -373,10 +373,25 @@
                 font-size: 1.75rem;
             }
         }
+
+        .swal-glass {
+            background: rgba(18, 23, 46, 0.9) !important;
+            backdrop-filter: blur(12px);
+            border-radius: 20px !important;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        .swal-title {
+            font-family: 'Archivo Black', sans-serif;
+            letter-spacing: 0.5px;
+        }
     </style>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
 
 <body>
+
     <div class="bg-container">
         <div class="bg-gradient bg-gradient-1"></div>
         <div class="bg-gradient bg-gradient-2"></div>
@@ -389,12 +404,14 @@
             <h1>Selamat Datang</h1>
             <p class="subtitle">Masuk ke akun Anda untuk melanjutkan</p>
 
-            <form method="POST" action="{{ route('login.process') }}">
+            <form id="loginForm">
                 @csrf
                 <div class="form-group">
-                    <label for="email">Email</label>
-                    <input type="email" name="email" id="email" placeholder="nama@email.com" required>
+                    <label for="login">Email atau Username</label>
+                    <input type="text" name="login" id="login" placeholder="Masukkan email atau username"
+                        required>
                 </div>
+
 
                 <div class="form-group">
                     <label for="password">Password</label>
@@ -450,5 +467,85 @@
         });
     </script>
 </body>
+<script>
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const form = this;
+        const btn = form.querySelector('button[type="submit"]');
+        const formData = new FormData(form);
+
+        // loading state tombol
+        btn.disabled = true;
+        btn.innerHTML = '⏳ Memverifikasi...';
+
+        fetch("{{ route('login.process') }}", {
+                method: "POST",
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('input[name="_token"]').value
+                },
+                body: formData
+            })
+            .then(res => res.json())
+            .then(data => {
+                btn.disabled = false;
+                btn.innerHTML = 'Masuk';
+
+                if (data.status === 'success') {
+                    Swal.fire({
+                        title: 'Login Berhasil 🎉',
+                        html: `
+                    <p style="margin-top:8px;font-size:15px;">
+                        Selamat datang kembali,<br>
+                        <b>siap melanjutkan aktivitas 🚀</b>
+                    </p>
+                `,
+                        icon: 'success',
+                        showConfirmButton: false,
+                        timer: 1800,
+                        timerProgressBar: true,
+                        customClass: {
+                            popup: 'swal-glass',
+                            title: 'swal-title'
+                        },
+                        showClass: {
+                            popup: 'animate__animated animate__zoomIn'
+                        },
+                        hideClass: {
+                            popup: 'animate__animated animate__zoomOut'
+                        }
+                    }).then(() => {
+                        if (data.role === 'admin') {
+                            window.location.href = "{{ route('admin.dashboard') }}";
+                        } else {
+                            window.location.href = "{{ route('karyawan.dashboard') }}";
+                        }
+                    });
+
+                } else {
+                    showError(data.message);
+                }
+            })
+            .catch(() => {
+                btn.disabled = false;
+                btn.innerHTML = 'Masuk';
+                showError('Terjadi kesalahan server');
+            });
+    });
+
+    function showError(message) {
+        Swal.fire({
+            icon: 'error',
+            title: 'Login Gagal 😢',
+            text: message,
+            confirmButtonText: 'Coba Lagi',
+            confirmButtonColor: '#FF3366',
+            showClass: {
+                popup: 'animate__animated animate__shakeX'
+            }
+        });
+    }
+</script>
+
 
 </html>

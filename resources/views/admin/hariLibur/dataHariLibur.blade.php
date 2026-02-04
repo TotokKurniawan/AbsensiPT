@@ -32,52 +32,54 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr>
-                        <td style="color: var(--text-primary); font-weight: 500;">01 Januari 2026</td>
-                        <td>Kamis</td>
-                        <td style="color: var(--text-primary); font-weight: 500;">Tahun Baru</td>
-                        <td><span class="badge-custom badge-danger">Libur Nasional</span></td>
-                        <td>
-                            <a href="{{ route('admin.formEditHariLibur') }}" class="btn btn-sm btn-warning-custom"
-                                style="padding: 0.5rem 1rem;">
-                                <i class="bi bi-pencil"></i> Edit
-                            </a>
-                            <button class="btn btn-sm btn-danger-custom" style="padding: 0.5rem 1rem;">
-                                <i class="bi bi-trash"></i> Hapus
-                            </button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td style="color: var(--text-primary); font-weight: 500;">17 Agustus 2026</td>
-                        <td>Senin</td>
-                        <td style="color: var(--text-primary); font-weight: 500;">HUT RI ke-81</td>
-                        <td><span class="badge-custom badge-danger">Libur Nasional</span></td>
-                        <td>
-                            <a href="{{ route('admin.formEditHariLibur') }}" class="btn btn-sm btn-warning-custom"
-                                style="padding: 0.5rem 1rem;">
-                                <i class="bi bi-pencil"></i> Edit
-                            </a>
-                            <button class="btn btn-sm btn-danger-custom" style="padding: 0.5rem 1rem;">
-                                <i class="bi bi-trash"></i> Hapus
-                            </button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td style="color: var(--text-primary); font-weight: 500;">25 Desember 2026</td>
-                        <td>Jumat</td>
-                        <td style="color: var(--text-primary); font-weight: 500;">Natal</td>
-                        <td><span class="badge-custom badge-danger">Libur Nasional</span></td>
-                        <td>
-                            <a href="{{ route('admin.formEditHariLibur') }}" class="btn btn-sm btn-warning-custom"
-                                style="padding: 0.5rem 1rem;">
-                                <i class="bi bi-pencil"></i> Edit
-                            </a>
-                            <button class="btn btn-sm btn-danger-custom" style="padding: 0.5rem 1rem;">
-                                <i class="bi bi-trash"></i> Hapus
-                            </button>
-                        </td>
-                    </tr>
+                    @forelse ($hariLibur as $item)
+                        <tr>
+                            <td style="color: var(--text-primary); font-weight: 500;">
+                                {{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y') }}
+                            </td>
+
+                            <td>
+                                {{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('l') }}
+                            </td>
+
+                            <td style="color: var(--text-primary); font-weight: 500;">
+                                {{ $item->keterangan }}
+                            </td>
+
+                            <td>
+                                <span class="badge-custom badge-danger">{{ $item->jenis }}</span>
+                            </td>
+
+                            <td>
+                                <a href="{{ route('admin.formEditHariLibur', $item->id) }}"
+                                    class="btn btn-sm btn-warning-custom">
+                                    <i class="bi bi-pencil"></i> Edit
+                                </a>
+
+
+                                <form action="{{ route('admin.hariLibur.delete', $item->id) }}" method="POST"
+                                    style="display:inline;">
+                                    @csrf
+                                    @method('DELETE')
+
+                                    <button type="button" class="btn btn-sm btn-danger-custom"
+                                        onclick="confirmDelete(this)">
+                                        <i class="bi bi-trash"></i> Hapus
+                                    </button>
+
+                                </form>
+
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="5" class="text-center text-muted">
+                                Belum ada data hari libur
+                            </td>
+                        </tr>
+                    @endforelse
                 </tbody>
+
             </table>
         </div>
     </div>

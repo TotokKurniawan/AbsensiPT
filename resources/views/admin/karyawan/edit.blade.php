@@ -15,7 +15,7 @@
                     <i class="bi bi-pencil-square me-2"></i>Form Edit Karyawan
                 </h5>
 
-                <form method="POST" action="#">
+                <form method="POST" action="{{ route('admin.karyawan.update', $karyawan->id) }}">
                     @csrf
                     @method('PUT')
 
@@ -41,7 +41,7 @@
                             <label for="email" class="form-label">
                                 <i class="bi bi-envelope me-2"></i>Email
                             </label>
-                            <input type="email" id="email" name="email" class="form-control"
+                            <input readonly type="email" id="email" name="email" class="form-control"
                                 value="{{ $karyawan->email ?? 'budi@example.com' }}" required>
                         </div>
                         <div class="col-md-6">

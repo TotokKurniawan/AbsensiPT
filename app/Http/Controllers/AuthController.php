@@ -16,28 +16,39 @@ class AuthController extends Controller
 
     public function login(Request $request)
     {
-        $credentials = $request->validate([
-            'email'    => 'required|email',
+        $request->validate([
+            'login'    => 'required',
             'password' => 'required'
         ]);
+
+        $loginType = filter_var($request->login, FILTER_VALIDATE_EMAIL)
+            ? 'email'
+            : 'name';
+
+        $credentials = [
+            $loginType => $request->login,
+            'password' => $request->password
+        ];
 
         $remember = $request->filled('remember');
 
         if (Auth::attempt($credentials, $remember)) {
             $request->session()->regenerate();
 
-            // Redirect sesuai role
-            if (Auth::user()->role == 'admin') {
-                return redirect()->route('admin.dashboard');
-            }
-
-            return redirect()->route('karyawan.dashboard');
+            return response()->json([
+                'status' => 'success',
+                'role'   => Auth::user()->role,
+                'message' => 'Login berhasil'
+            ]);
         }
 
-        return back()->withErrors([
-            'email' => 'Email atau password salah',
-        ]);
+        return response()->json([
+            'status' => 'error',
+            'message' => 'Email / Username atau password salah'
+        ], 401);
     }
+
+
 
     public function forgotPasswordForm()
     {
@@ -73,8 +84,12 @@ class AuthController extends Controller
         $user->password = Hash::make($request->password);
         $user->save();
 
-        return redirect('/')->with('success', 'Password berhasil diperbarui');
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Password berhasil diperbarui. Silakan login kembali.'
+        ]);
     }
+
 
     public function logout(Request $request)
     {

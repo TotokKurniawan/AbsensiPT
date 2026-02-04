@@ -37,103 +37,70 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr>
-                        <td style="color: var(--text-primary); font-weight: 600;">EMP001</td>
-                        <td style="color: var(--text-primary); font-weight: 500;">
-                            <div class="d-flex align-items-center gap-2">
-                                <div
-                                    style="
-                                width: 36px;
-                                height: 36px;
-                                border-radius: 50%;
-                                background: linear-gradient(135deg, var(--primary), var(--accent));
-                                display: flex;
-                                align-items: center;
-                                justify-content: center;
-                                color: white;
-                                font-weight: 700;
-                                font-size: 0.9rem;
-                            ">
-                                    BS</div>
-                                Budi Santoso
-                            </div>
-                        </td>
-                        <td>Staff IT</td>
-                        <td><span class="badge-custom badge-primary">IT</span></td>
-                        <td>budi.santoso@primabintang.com</td>
-                        <td><span class="badge-custom badge-success">Aktif</span></td>
-                        <td>
-                            <a href="/admin/karyawan/edit" class="btn btn-sm btn-warning-custom"
-                                style="padding: 0.5rem 1rem;">
-                                <i class="bi bi-pencil"></i> Edit
-                            </a>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td style="color: var(--text-primary); font-weight: 600;">EMP002</td>
-                        <td style="color: var(--text-primary); font-weight: 500;">
-                            <div class="d-flex align-items-center gap-2">
-                                <div
-                                    style="
-                                width: 36px;
-                                height: 36px;
-                                border-radius: 50%;
-                                background: linear-gradient(135deg, var(--success), #00B386);
-                                display: flex;
-                                align-items: center;
-                                justify-content: center;
-                                color: white;
-                                font-weight: 700;
-                                font-size: 0.9rem;
-                            ">
-                                    AR</div>
-                                Ahmad Rizki
-                            </div>
-                        </td>
-                        <td>HR Manager</td>
-                        <td><span class="badge-custom badge-warning">HR</span></td>
-                        <td>ahmad.rizki@primabintang.com</td>
-                        <td><span class="badge-custom badge-success">Aktif</span></td>
-                        <td>
-                            <a href="/admin/karyawan/edit" class="btn btn-sm btn-warning-custom"
-                                style="padding: 0.5rem 1rem;">
-                                <i class="bi bi-pencil"></i> Edit
-                            </a>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td style="color: var(--text-primary); font-weight: 600;">EMP003</td>
-                        <td style="color: var(--text-primary); font-weight: 500;">
-                            <div class="d-flex align-items-center gap-2">
-                                <div
-                                    style="
-                                width: 36px;
-                                height: 36px;
-                                border-radius: 50%;
-                                background: linear-gradient(135deg, var(--info), #0087CC);
-                                display: flex;
-                                align-items: center;
-                                justify-content: center;
-                                color: white;
-                                font-weight: 700;
-                                font-size: 0.9rem;
-                            ">
-                                    SN</div>
-                                Siti Nurjanah
-                            </div>
-                        </td>
-                        <td>Finance Staff</td>
-                        <td><span class="badge-custom badge-success">Finance</span></td>
-                        <td>siti.nurjanah@primabintang.com</td>
-                        <td><span class="badge-custom badge-success">Aktif</span></td>
-                        <td>
-                            <a href="/admin/karyawan/edit" class="btn btn-sm btn-warning-custom"
-                                style="padding: 0.5rem 1rem;">
-                                <i class="bi bi-pencil"></i> Edit
-                            </a>
-                        </td>
-                    </tr>
+                    @forelse ($karyawan as $item)
+                        <tr>
+                            <td style="color: var(--text-primary); font-weight: 600;">
+                                {{ $item->nik }}
+                            </td>
+
+                            <td style="color: var(--text-primary); font-weight: 500;">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div
+                                        style="
+                            width: 36px;
+                            height: 36px;
+                            border-radius: 50%;
+                            background: linear-gradient(135deg, var(--primary), var(--accent));
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            color: white;
+                            font-weight: 700;
+                            font-size: 0.9rem;
+                        ">
+                                        {{ strtoupper(substr($item->nama, 0, 2)) }}
+                                    </div>
+                                    {{ $item->nama }}
+                                </div>
+                            </td>
+
+                            <td>{{ $item->jabatan }}</td>
+
+                            <td>
+                                <span class="badge-custom badge-primary">
+                                    {{ $item->divisi }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {{ $item->user->email ?? '-' }}
+                            </td>
+
+                            <td>
+                                @if ($item->status === 'aktif')
+                                    <span class="badge-custom badge-success">Aktif</span>
+                                @else
+                                    <span class="badge-custom badge-danger">Nonaktif</span>
+                                @endif
+                            </td>
+
+                            <td>
+                                <a href="{{ route('admin.editKaryawan', $item->id) }}" class="btn btn-sm btn-warning-custom"
+                                    style="padding: 0.5rem 1rem;">
+                                    <i class="bi bi-pencil"></i> Edit
+                                </a>
+                            </td>
+
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="7" class="text-center text-muted">
+                                Belum ada data karyawan
+                            </td>
+                        </tr>
+                    @endforelse
                 </tbody>
+
             </table>
         </div>
     </div>

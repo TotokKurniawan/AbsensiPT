@@ -15,19 +15,20 @@
                     <i class="bi bi-calendar-plus me-2"></i>Form Tambah Hari Libur
                 </h5>
 
-                <form>
+                <form action="{{ route('admin.hariLibur.store') }}" method="POST">
+                    @csrf
                     <div class="mb-4">
                         <label for="tanggal" class="form-label">
                             <i class="bi bi-calendar-event me-2"></i>Tanggal
                         </label>
-                        <input type="date" id="tanggal" class="form-control" required>
+                        <input type="date" id="tanggal" name="tanggal" class="form-control" required>
                     </div>
 
                     <div class="mb-4">
                         <label for="keterangan" class="form-label">
                             <i class="bi bi-chat-text me-2"></i>Keterangan
                         </label>
-                        <input type="text" id="keterangan" class="form-control" placeholder="Contoh: Tahun Baru"
+                        <input type="text" id="keterangan" name="keterangan" class="form-control" placeholder="Contoh: Tahun Baru"
                             required>
                     </div>
 
@@ -35,7 +36,7 @@
                         <label for="jenis" class="form-label">
                             <i class="bi bi-tag me-2"></i>Jenis Libur
                         </label>
-                        <select id="jenis" class="form-select" required>
+                        <select id="jenis" name="jenis" class="form-select" required>
                             <option value="">Pilih Jenis</option>
                             <option value="nasional">Libur Nasional</option>
                             <option value="perusahaan">Libur Perusahaan</option>

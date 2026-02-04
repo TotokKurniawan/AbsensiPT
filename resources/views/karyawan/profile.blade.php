@@ -28,31 +28,16 @@
                     position: relative;
                     overflow: hidden;
                 ">
-                        <span>NK</span>
+                        <span>{{ strtoupper(collect(explode(' ', $karyawan->nama))->map(fn($n) => $n[0])->join('')) }}
+                        </span>
                         <input type="file" id="avatarUpload" style="display: none;" accept="image/*">
-                        <label for="avatarUpload"
-                            style="
-                        position: absolute;
-                        bottom: 0;
-                        left: 0;
-                        right: 0;
-                        background: rgba(0, 0, 0, 0.7);
-                        color: white;
-                        padding: 0.5rem;
-                        cursor: pointer;
-                        font-size: 0.75rem;
-                        font-family: 'DM Sans', sans-serif;
-                        font-weight: 500;
-                    ">
-                            <i class="bi bi-camera"></i> Ubah
-                        </label>
                     </div>
                 </div>
                 <h5 style="color: var(--text-primary); font-weight: 600; margin-bottom: 0.5rem;">
-                    Nama Karyawan
+                    {{ $karyawan->nama }}
                 </h5>
                 <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1rem;">
-                    <i class="bi bi-envelope me-2"></i>email@email.com
+                    <i class="bi bi-envelope me-2"></i>{{ $karyawan->email }}
                 </p>
                 <div class="profile-info" style="text-align: left;">
                     <div class="info-row"
@@ -65,7 +50,7 @@
                         <span style="color: var(--text-secondary); font-size: 0.875rem;">
                             <i class="bi bi-person-badge me-2"></i>ID Karyawan
                         </span>
-                        <strong style="color: var(--text-primary);">K-12345</strong>
+                        <strong style="color: var(--text-primary);">{{ $karyawan->id }}</strong>
                     </div>
                     <div class="info-row"
                         style="
@@ -77,7 +62,7 @@
                         <span style="color: var(--text-secondary); font-size: 0.875rem;">
                             <i class="bi bi-building me-2"></i>Divisi
                         </span>
-                        <strong style="color: var(--text-primary);">IT Department</strong>
+                        <strong style="color: var(--text-primary);">{{ $karyawan->divisi }}</strong>
                     </div>
                     <div class="info-row"
                         style="
@@ -89,7 +74,7 @@
                         <span style="color: var(--text-secondary); font-size: 0.875rem;">
                             <i class="bi bi-briefcase me-2"></i>Jabatan
                         </span>
-                        <strong style="color: var(--text-primary);">Staff</strong>
+                        <strong style="color: var(--text-primary);">{{ $karyawan->jabatan }}</strong>
                     </div>
                     <div class="info-row"
                         style="
@@ -100,7 +85,8 @@
                         <span style="color: var(--text-secondary); font-size: 0.875rem;">
                             <i class="bi bi-calendar-event me-2"></i>Bergabung
                         </span>
-                        <strong style="color: var(--text-primary);">01 Jan 2024</strong>
+                        <strong
+                            style="color: var(--text-primary);">{{ \Carbon\Carbon::parse($karyawan->created_at)->translatedFormat('d M Y') }}</strong>
                     </div>
                 </div>
             </div>
@@ -111,19 +97,24 @@
                 <h5 class="mb-4" style="color: var(--text-primary); font-weight: 600;">
                     <i class="bi bi-person-circle me-2"></i>Informasi Pribadi
                 </h5>
-                <form>
+                <form action="{{ route('karyawan.profile-update', $karyawan->id) }}" method="POST">
+                    @csrf
+                    @method('PUT')
                     <div class="row mb-3">
                         <div class="col-md-6 mb-3">
                             <label for="nama_lengkap" class="form-label">
                                 <i class="bi bi-person me-2"></i>Nama Lengkap
                             </label>
-                            <input type="text" id="nama_lengkap" class="form-control" value="Nama Karyawan" required>
+                            <input type="text" name="nama" class="form-control"
+                                value="{{ old('nama', $karyawan->nama) }}">
+
                         </div>
                         <div class="col-md-6 mb-3">
                             <label for="email" class="form-label">
                                 <i class="bi bi-envelope me-2"></i>Email
                             </label>
-                            <input type="email" id="email" class="form-control" value="email@email.com" required>
+                            <input type="text" readonly name="email" class="form-control"
+                                value="{{ old('email', $karyawan->user->email ?? '-') }}">
                         </div>
                     </div>
 
@@ -132,13 +123,15 @@
                             <label for="telepon" class="form-label">
                                 <i class="bi bi-telephone me-2"></i>No. Telepon
                             </label>
-                            <input type="tel" id="telepon" class="form-control" value="08123456789" required>
+                            <input type="tel" name="telepon" id="telepon" class="form-control"
+                                value="{{ old('telepon', $karyawan->no_hp) }}" required>
                         </div>
                         <div class="col-md-6 mb-3">
                             <label for="tanggal_lahir" class="form-label">
                                 <i class="bi bi-calendar3 me-2"></i>Tanggal Lahir
                             </label>
-                            <input type="date" id="tanggal_lahir" class="form-control" value="1990-01-01" required>
+                            <input type="date" name="tanggal_lahir" id="tanggal_lahir" class="form-control"
+                                value="{{ old('tanggal_lahir', $karyawan->tanggal_lahir) }}" required>
                         </div>
                     </div>
 
@@ -146,7 +139,7 @@
                         <label for="alamat" class="form-label">
                             <i class="bi bi-geo-alt me-2"></i>Alamat
                         </label>
-                        <textarea id="alamat" class="form-control" rows="3" required>Jl. Contoh No. 123, Jakarta</textarea>
+                        <textarea name="alamat" id="alamat" class="form-control" rows="3" required>{{ old('alamat', $karyawan->alamat) }}</textarea>
                     </div>
 
                     <button type="submit" class="btn-custom btn-primary-custom">
@@ -160,98 +153,29 @@
                 <h5 class="mb-4" style="color: var(--text-primary); font-weight: 600;">
                     <i class="bi bi-shield-lock me-2"></i>Keamanan Akun
                 </h5>
-
-                <form>
-                    <div class="alert mb-4"
-                        style="
-                    background: rgba(255, 184, 0, 0.1);
-                    border: 1px solid rgba(255, 184, 0, 0.2);
-                    border-radius: 12px;
-                    padding: 1rem;
-                ">
-                        <i class="bi bi-info-circle me-2" style="color: var(--warning);"></i>
-                        <span style="color: var(--text-secondary); font-size: 0.9rem;">
-                            Password terakhir diubah: <strong style="color: var(--text-primary);">15 Januari 2026</strong>
-                        </span>
-                    </div>
+                <form action="{{ route('karyawan.update-password') }}" method="POST">
+                    @csrf
+                    @method('PUT')
 
                     <div class="mb-3">
-                        <label for="password_lama" class="form-label">
+                        <label class="form-label">
                             <i class="bi bi-lock me-2"></i>Password Lama
                         </label>
-                        <div class="input-group">
-                            <input type="password" id="password_lama" class="form-control"
-                                placeholder="Masukkan password lama">
-                            <button class="btn" type="button" onclick="togglePassword('password_lama')"
-                                style="
-                                    background: var(--bg-card);
-                                    border: 2px solid var(--border);
-                                    border-left: none;
-                                    color: var(--text-secondary);
-                                    border-radius: 0 12px 12px 0;
-                                ">
-                                <i class="bi bi-eye"></i>
-                            </button>
-                        </div>
+                        <input type="password" name="password_lama" id="password_lama" class="form-control" required>
                     </div>
 
                     <div class="mb-3">
-                        <label for="password_baru" class="form-label">
+                        <label class="form-label">
                             <i class="bi bi-key me-2"></i>Password Baru
                         </label>
-                        <div class="input-group">
-                            <input type="password" id="password_baru" class="form-control"
-                                placeholder="Masukkan password baru">
-                            <button class="btn" type="button" onclick="togglePassword('password_baru')"
-                                style="
-                                    background: var(--bg-card);
-                                    border: 2px solid var(--border);
-                                    border-left: none;
-                                    color: var(--text-secondary);
-                                    border-radius: 0 12px 12px 0;
-                                ">
-                                <i class="bi bi-eye"></i>
-                            </button>
-                        </div>
-                        <small style="color: var(--text-secondary);">
-                            Minimal 8 karakter, kombinasi huruf besar, kecil, angka, dan simbol
-                        </small>
+                        <input type="password" name="password_baru" id="password_baru" class="form-control" required>
                     </div>
 
                     <div class="mb-4">
-                        <label for="password_konfirmasi" class="form-label">
+                        <label class="form-label">
                             <i class="bi bi-check-circle me-2"></i>Konfirmasi Password Baru
                         </label>
-                        <div class="input-group">
-                            <input type="password" id="password_konfirmasi" class="form-control"
-                                placeholder="Ketik ulang password baru">
-                            <button class="btn" type="button" onclick="togglePassword('password_konfirmasi')"
-                                style="
-                                    background: var(--bg-card);
-                                    border: 2px solid var(--border);
-                                    border-left: none;
-                                    color: var(--text-secondary);
-                                    border-radius: 0 12px 12px 0;
-                                ">
-                                <i class="bi bi-eye"></i>
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="password-strength mb-4">
-                        <div style="color: var(--text-secondary); font-size: 0.875rem; margin-bottom: 0.5rem;">
-                            Kekuatan Password:
-                        </div>
-                        <div class="progress" style="height: 8px; background: var(--border); border-radius: 4px;">
-                            <div class="progress-bar"
-                                style="
-                            width: 0%;
-                            background: linear-gradient(90deg, var(--danger), var(--warning), var(--success));
-                            border-radius: 4px;
-                            transition: width 0.3s ease;
-                        "
-                                id="passwordStrength"></div>
-                        </div>
+                        <input type="password" name="password_baru_confirmation" class="form-control" required>
                     </div>
 
                     <button type="submit" class="btn-custom btn-success-custom">
@@ -259,6 +183,7 @@
                         Update Password
                     </button>
                 </form>
+
             </div>
         </div>
     </div>

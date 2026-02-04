@@ -23,12 +23,13 @@ return new class extends Migration
                 'Disetujui',
                 'Ditolak'
             ])->default('Menunggu');
+            $table->string('file')->nullable(); // baru
             $table->timestamps();
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('izin_cutis');
+        Schema::dropIfExists('izin_cuti');
     }
 };

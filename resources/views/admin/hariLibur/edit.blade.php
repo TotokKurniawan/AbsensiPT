@@ -15,28 +15,36 @@
                     <i class="bi bi-pencil-square me-2"></i>Form Edit Hari Libur
                 </h5>
 
-                <form>
+                <form action="{{ route('admin.hariLibur.update', $hariLibur->id) }}" method="POST">
+                    @csrf
+                    @method('PUT')
+
                     <div class="mb-4">
                         <label for="tanggal" class="form-label">
                             <i class="bi bi-calendar-event me-2"></i>Tanggal
                         </label>
-                        <input type="date" id="tanggal" class="form-control" value="2026-01-01" required>
+                        <input type="date" name="tanggal" id="tanggal" class="form-control"
+                            value="{{ $hariLibur->tanggal }}" required>
                     </div>
 
                     <div class="mb-4">
                         <label for="keterangan" class="form-label">
                             <i class="bi bi-chat-text me-2"></i>Keterangan
                         </label>
-                        <input type="text" id="keterangan" class="form-control" value="Tahun Baru" required>
+                        <input type="text" name="keterangan" id="keterangan" class="form-control"
+                            value="{{ $hariLibur->keterangan }}" required>
                     </div>
 
+                    {{-- jenis hanya UI (tidak disimpan) --}}
                     <div class="mb-4">
-                        <label for="jenis" class="form-label">
+                        <label class="form-label">
                             <i class="bi bi-tag me-2"></i>Jenis Libur
                         </label>
-                        <select id="jenis" class="form-select" required>
-                            <option value="nasional" selected>Libur Nasional</option>
-                            <option value="perusahaan">Libur Perusahaan</option>
+                        <select name="jenis" class="form-select" required>
+                            <option value="nasional" {{ $hariLibur->jenis == 'Nasional' ? 'selected' : '' }}>
+                                Libur Nasional</option>
+                            <option value="perusahaan" {{ $hariLibur->jenis == 'Perusahaan' ? 'selected' : '' }}>Libur
+                                Perusahaan</option>
                         </select>
                     </div>
 
@@ -49,6 +57,7 @@
                         </a>
                     </div>
                 </form>
+
             </div>
         </div>
     </div>

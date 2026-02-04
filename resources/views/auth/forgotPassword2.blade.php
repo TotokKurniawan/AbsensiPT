@@ -417,7 +417,22 @@
                 font-size: 1.75rem;
             }
         }
+
+        .swal-glass {
+            background: rgba(18, 23, 46, 0.9) !important;
+            backdrop-filter: blur(12px);
+            border-radius: 20px !important;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        .swal-title {
+            font-family: 'Archivo Black', sans-serif;
+            letter-spacing: 0.5px;
+        }
     </style>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
 </head>
 
 <body>
@@ -439,8 +454,7 @@
                 <div class="success-icon">✓</div>
                 <span>Link reset password telah dikirim ke email Anda!</span>
             </div>
-
-            <form method="POST" action="{{ route('forgot.reset') }}">
+            <form id="resetForm" method="POST" action="{{ route('forgot.reset') }}">
                 @csrf
 
                 <h2>Reset Password</h2>
@@ -495,5 +509,76 @@
         });
     </script>
 </body>
+<script>
+    document.getElementById('resetForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const form = this;
+        const btn = form.querySelector('button[type="submit"]');
+        const formData = new FormData(form);
+
+        // loading state
+        btn.disabled = true;
+        btn.innerHTML = '⏳ Memperbarui...';
+
+        fetch(form.action, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('input[name="_token"]').value
+                },
+                body: formData
+            })
+            .then(res => {
+                if (!res.ok) throw res;
+                return res.json();
+            })
+            .then(data => {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Berhasil 🎉',
+                    html: `
+                <p style="font-size:15px;margin-top:8px">
+                    Password Anda berhasil diperbarui.<br>
+                    <b>Silakan login kembali 🔐</b>
+                </p>
+            `,
+                    timer: 2200,
+                    timerProgressBar: true,
+                    showConfirmButton: false,
+                    backdrop: `
+                rgba(0,0,0,0.75)
+            `,
+                    customClass: {
+                        popup: 'swal-glass',
+                        title: 'swal-title'
+                    }
+                }).then(() => {
+                    window.location.href = "{{ route('login') }}";
+                });
+            })
+            .catch(async (err) => {
+                let message = 'Terjadi kesalahan';
+                if (err.json) {
+                    const e = await err.json();
+                    message = Object.values(e.errors ?? {})[0]?.[0] ?? message;
+                }
+
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Gagal 😢',
+                    text: message,
+                    confirmButtonColor: '#FF3366',
+                    showClass: {
+                        popup: 'animate__animated animate__shakeX'
+                    }
+                });
+            })
+            .finally(() => {
+                btn.disabled = false;
+                btn.innerHTML = 'Update Password';
+            });
+    });
+</script>
+
 
 </html>

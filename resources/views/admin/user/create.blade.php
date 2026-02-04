@@ -14,9 +14,9 @@
                 <h5 class="mb-4" style="color: var(--text-primary); font-weight: 600;">
                     <i class="bi bi-person-plus me-2"></i>Form Tambah User
                 </h5>
-
-                <form method="POST" action="#">
+                <form method="POST" action="{{ route('admin.user.store') }}">
                     @csrf
+
 
                     <div class="mb-4">
                         <label for="name" class="form-label">
