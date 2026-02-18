@@ -13,9 +13,9 @@
             <h5 style="color: var(--text-primary); font-weight: 600; margin: 0;">
                 <i class="bi bi-people me-2"></i>Daftar Karyawan
             </h5>
-            <div class="d-flex gap-2">
-                <input type="text" class="form-control" placeholder="Cari karyawan..." style="width: 250px;">
-                <a href="/admin/karyawan/create" class="btn btn-primary-custom">
+            <div class="d-flex gap-2 flex-wrap w-100 w-md-auto">
+                <input type="text" class="form-control w-100" placeholder="Cari karyawan..." style="min-width: 200px;">
+                <a href="/admin/karyawan/create" class="btn btn-primary-custom w-100 w-sm-auto">
                     <i class="bi bi-plus-circle me-2"></i>Tambah Karyawan
                 </a>
             </div>

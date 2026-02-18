@@ -64,53 +64,84 @@
                                     </span>
                                 @endif
                             </div>
+                            <div
+                                style="color: var(--text-secondary); font-size: 0.875rem; margin-bottom: 0.5rem; margin-top: 5pt;">
+                                Status Absen Pulang Hari Ini
+                            </div>
+                            <div class="mt-2">
+                                @if ($absensiPulangHariIni)
+                                    <span class="badge-custom badge-success">
+                                        Sudah Absen Pulang
+                                    </span>
+                                @else
+                                    <span class="badge-custom badge-warning">
+                                        Belum Absen Pulang
+                                    </span>
+                                @endif
+                            </div>
                         </div>
                         <div class="col-md-6">
                             <div style="color: var(--text-secondary); font-size: 0.875rem; margin-bottom: 0.5rem;">
                                 Waktu Absen Masuk
                             </div>
                             <div style="color: var(--text-primary); font-weight: 600; font-size: 1.1rem;">
-                                08:00 WIB
+                                {{ optional($absensiHariIni)->jam_masuk ? optional($absensiHariIni)->jam_masuk . ' WIB' : '-' }}
+                            </div>
+                            <div style="color: var(--text-secondary); font-size: 0.875rem; margin-bottom: 0.5rem;">
+                                Waktu Absen Pulang
+                            </div>
+                            <div style="color: var(--text-primary); font-weight: 600; font-size: 1.1rem;">
+                                {{ optional($absensiHariIni)->jam_pulang ? optional($absensiHariIni)->jam_pulang . ' WIB' : '-' }}
                             </div>
                         </div>
                     </div>
                 </div>
-                <form method="POST" action="{{ route('karyawan.absensi.store') }}">
-                    @csrf
-                    <div class="d-flex gap-3 justify-content-center flex-wrap">
-                        <button type="submit" name="type" value="masuk" class="btn-custom btn-success-custom"
-                            style="
+            </div>
+            @php
+                $sudahMasuk = (bool) $absensiHariIni;
+                $sudahPulang = (bool) $absensiPulangHariIni;
+                $disableMasuk = $sudahMasuk;
+                $disablePulang = !$sudahMasuk || $sudahPulang;
+            @endphp
+            <form method="POST" action="{{ route('karyawan.absensi.store') }}">
+                @csrf
+                <div class="d-flex gap-3 justify-content-center flex-wrap">
+                    <button type="submit" name="type" value="masuk" class="btn-custom btn-success-custom"
+                        @if ($disableMasuk) disabled aria-disabled="true" @endif
+                        style="
                         min-width: 200px;
                         padding: 1.25rem 2rem;
                         font-size: 1.1rem;
+                        {{ $disableMasuk ? 'opacity: 0.6; cursor: not-allowed;' : '' }}
                     ">
-                            <i class="bi bi-box-arrow-in-right me-2"></i>
-                            Absen Masuk
-                        </button>
-                        <button type="submit" name="type" value="pulang" class="btn-custom btn-danger-custom"
-                            style="
+                        <i class="bi bi-box-arrow-in-right me-2"></i>
+                        Absen Masuk
+                    </button>
+                    <button type="submit" name="type" value="pulang" class="btn-custom btn-danger-custom"
+                        @if ($disablePulang) disabled aria-disabled="true" @endif
+                        style="
                         min-width: 200px;
                         padding: 1.25rem 2rem;
                         font-size: 1.1rem;
+                        {{ $disablePulang ? 'opacity: 0.6; cursor: not-allowed;' : '' }}
                     ">
-                            <i class="bi bi-box-arrow-right me-2"></i>
-                            Absen Pulang
-                        </button>
-                    </div>
-                </form>
+                        <i class="bi bi-box-arrow-right me-2"></i>
+                        Absen Pulang
+                    </button>
+                </div>
+            </form>
 
-                <div class="info-text mt-4 p-3"
-                    style="
+            <div class="info-text mt-4 p-3"
+                style="
                 background: rgba(255, 184, 0, 0.1);
                 border: 1px solid rgba(255, 184, 0, 0.2);
                 border-radius: 12px;
             ">
-                    <i class="bi bi-info-circle me-2" style="color: var(--warning);"></i>
-                    <span style="color: var(--text-secondary); font-size: 0.9rem;">
-                        Jam kerja: <strong style="color: var(--text-primary);">08:00 - 17:00</strong> |
-                        Toleransi keterlambatan: <strong style="color: var(--text-primary);">15 menit</strong>
-                    </span>
-                </div>
+                <i class="bi bi-info-circle me-2" style="color: var(--warning);"></i>
+                <span style="color: var(--text-secondary); font-size: 0.9rem;">
+                    Jam kerja: <strong style="color: var(--text-primary);">08:00 - 17:00</strong> |
+                    Toleransi keterlambatan: <strong style="color: var(--text-primary);">15 menit</strong>
+                </span>
             </div>
         </div>
     </div>

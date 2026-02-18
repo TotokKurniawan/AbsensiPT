@@ -233,6 +233,18 @@
         .content-wrapper {
             margin-left: 280px;
             flex: 1;
+            width: 100%;
+            min-width: 0;
+        }
+
+        .sidebar-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.4);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+            z-index: 90;
         }
 
         /* Navbar */
@@ -260,6 +272,25 @@
             display: flex;
             align-items: center;
             gap: 1rem;
+        }
+
+        .sidebar-toggle {
+            width: 44px;
+            height: 44px;
+            border: none;
+            border-radius: 12px;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .sidebar-toggle:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 20px rgba(15, 23, 42, 0.12);
         }
 
         .user-info {
@@ -303,6 +334,7 @@
         /* Main Content */
         .main-content {
             padding: 2rem;
+            max-width: 100%;
         }
 
         .page-header {
@@ -546,11 +578,22 @@
         }
 
         /* Table */
+        .table-responsive {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            width: 100%;
+            max-width: 100%;
+            overscroll-behavior-x: contain;
+        }
+
         .table-custom {
             background: var(--bg-card);
             border: 1px solid var(--border);
             border-radius: 16px;
             overflow: hidden;
+            min-width: 720px;
+            width: max-content;
+            min-width: 100%;
         }
 
         .table-custom thead {
@@ -572,6 +615,11 @@
             padding: 1rem;
             border-bottom: 1px solid var(--border);
             vertical-align: middle;
+        }
+
+        .table-custom td .btn,
+        .table-custom td .btn-custom {
+            white-space: nowrap;
         }
 
         .table-custom tbody tr {
@@ -640,17 +688,55 @@
         }
 
         /* Responsive */
-        @media (max-width: 768px) {
+        @media (max-width: 992px) {
             .sidebar {
                 transform: translateX(-100%);
+                z-index: 100;
+                width: 260px;
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .sidebar-overlay.active {
+                opacity: 1;
+                visibility: visible;
             }
 
             .content-wrapper {
                 margin-left: 0;
             }
+        }
+
+        @media (max-width: 768px) {
 
             .stats-grid {
                 grid-template-columns: 1fr;
+            }
+
+            .table-custom th,
+            .table-custom td {
+                padding: 0.75rem;
+                font-size: 0.8rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .main-content {
+                padding: 1rem;
+            }
+
+            .page-title {
+                font-size: 1.6rem;
+            }
+
+            .custom-card {
+                padding: 1.25rem;
+            }
+
+            .table-custom {
+                min-width: 640px;
             }
         }
     </style>
@@ -665,6 +751,7 @@
 
     <div class="main-wrapper">
         @include('admin.layout.sidebar')
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
         <div class="content-wrapper">
             @include('admin.layout.navbar')
@@ -692,6 +779,29 @@
                 gradient.style.transform = `translate(${xOffset}px, ${yOffset}px)`;
             });
         });
+    </script>
+    <script>
+        const sidebar = document.querySelector('.sidebar');
+        const overlay = document.getElementById('sidebarOverlay');
+        const toggle = document.getElementById('sidebarToggle');
+
+        if (toggle && sidebar && overlay) {
+            const closeSidebar = () => {
+                sidebar.classList.remove('active');
+                overlay.classList.remove('active');
+            };
+
+            toggle.addEventListener('click', () => {
+                sidebar.classList.toggle('active');
+                overlay.classList.toggle('active');
+            });
+
+            overlay.addEventListener('click', closeSidebar);
+
+            sidebar.querySelectorAll('a.nav-link').forEach((link) => {
+                link.addEventListener('click', closeSidebar);
+            });
+        }
     </script>
     <script>
         function confirmDelete(btn) {

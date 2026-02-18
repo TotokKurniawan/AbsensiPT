@@ -9,11 +9,11 @@
     </div>
 
     <div class="custom-card mb-4">
-        <div class="d-flex justify-content-between align-items-center">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
             <h5 style="color: var(--text-primary); font-weight: 600; margin: 0;">
                 <i class="bi bi-calendar-x me-2"></i>Daftar Hari Libur
             </h5>
-            <a href="{{ route('admin.formHariLibur') }}" class="btn btn-primary-custom">
+            <a href="{{ route('admin.formHariLibur') }}" class="btn btn-primary-custom w-100 w-sm-auto">
                 <i class="bi bi-plus-circle me-2"></i>Tambah Hari Libur
             </a>
         </div>

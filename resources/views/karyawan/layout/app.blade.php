@@ -234,6 +234,61 @@
             flex: 1;
             padding: 2rem;
             min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .sidebar-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.4);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+            z-index: 90;
+        }
+
+        .top-navbar {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1rem 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+        }
+
+        .navbar-left {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .navbar-title {
+            margin: 0;
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 1.05rem;
+        }
+
+        .sidebar-toggle {
+            width: 44px;
+            height: 44px;
+            border: none;
+            border-radius: 12px;
+            background: #ffffff;
+            color: var(--text-primary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .sidebar-toggle:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 20px rgba(15, 23, 42, 0.12);
         }
 
         .page-header {
@@ -347,6 +402,10 @@
             background: var(--danger);
         }
 
+        .stat-card.secondary::before {
+            background: var(--primary);
+        }
+
         .stat-icon {
             width: 48px;
             height: 48px;
@@ -376,6 +435,11 @@
         .stat-card.danger .stat-icon {
             background: rgba(255, 51, 102, 0.15);
             color: var(--danger);
+        }
+
+        .stat-card.secondary .stat-icon {
+            background: rgba(0, 102, 255, 0.15);
+            color: var(--primary);
         }
 
         .stat-label {
@@ -556,14 +620,52 @@
         @media (max-width: 768px) {
             .sidebar {
                 transform: translateX(-100%);
+                z-index: 100;
+                width: 260px;
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .sidebar-overlay.active {
+                opacity: 1;
+                visibility: visible;
             }
 
             .content-wrapper {
                 margin-left: 0;
+                padding: 1.25rem;
             }
 
             .stats-grid {
                 grid-template-columns: 1fr;
+            }
+
+            .top-navbar {
+                padding: 0.85rem 1rem;
+            }
+
+            .navbar-title {
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .page-title {
+                font-size: 1.6rem;
+            }
+
+            .custom-card {
+                padding: 1.25rem;
+            }
+
+            .content-wrapper {
+                padding: 1rem;
+            }
+
+            .content-wrapper .row {
+                --bs-gutter-x: 0.75rem;
             }
         }
 
@@ -651,8 +753,18 @@
             </div>
         </aside>
 
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
         <!-- Content -->
         <main class="content-wrapper">
+            <nav class="top-navbar">
+                <div class="navbar-left">
+                    <button class="sidebar-toggle d-md-none" id="sidebarToggle" type="button" aria-label="Menu">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <h6 class="navbar-title">@yield('title', 'Dashboard')</h6>
+                </div>
+            </nav>
             @yield('content')
         </main>
     </div>
@@ -673,6 +785,29 @@
                 gradient.style.transform = `translate(${xOffset}px, ${yOffset}px)`;
             });
         });
+    </script>
+    <script>
+        const sidebar = document.querySelector('.sidebar');
+        const overlay = document.getElementById('sidebarOverlay');
+        const toggle = document.getElementById('sidebarToggle');
+
+        if (toggle && sidebar && overlay) {
+            const closeSidebar = () => {
+                sidebar.classList.remove('active');
+                overlay.classList.remove('active');
+            };
+
+            toggle.addEventListener('click', () => {
+                sidebar.classList.toggle('active');
+                overlay.classList.toggle('active');
+            });
+
+            overlay.addEventListener('click', closeSidebar);
+
+            sidebar.querySelectorAll('a.nav-link').forEach((link) => {
+                link.addEventListener('click', closeSidebar);
+            });
+        }
     </script>
 </body>
 

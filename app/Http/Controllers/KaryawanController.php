@@ -25,19 +25,20 @@ class KaryawanController extends Controller
         }
 
         $hadir = Absensi::where('karyawan_id', $karyawan->id)
-            ->where('status', 'Hadir')
+            ->whereRaw('LOWER(status) IN (?, ?)', ['hadir', 'terlambat'])
             ->count();
 
-        $terlambat = Absensi::where('karyawan_id', $karyawan->id)
-            ->where('status', 'Terlambat')
-            ->count();
-
-        $izin = Absensi::where('karyawan_id', $karyawan->id)
-            ->whereIn('status', ['Izin', 'Sakit'])
+        $izin = IzinCuti::where('karyawan_id', $karyawan->id)
+            ->whereIn('jenis', ['Izin', 'Sakit'])
+            ->where('status', 'Disetujui')
             ->count();
 
         $alfa = Absensi::where('karyawan_id', $karyawan->id)
-            ->where('status', 'Alfa')
+            ->whereRaw('LOWER(status) = ?', ['alfa'])
+            ->count();
+
+        $cuti = IzinCuti::where('karyawan_id', $karyawan->id)
+            ->where('jenis', 'Cuti')
             ->count();
 
         // Aktivitas terbaru (timeline)
@@ -48,9 +49,9 @@ class KaryawanController extends Controller
 
         return view('karyawan.dashboard', compact(
             'hadir',
-            'terlambat',
             'izin',
             'alfa',
+            'cuti',
             'aktivitas'
         ));
     }
@@ -59,8 +60,9 @@ class KaryawanController extends Controller
         $absensiHariIni = Absensi::where('karyawan_id', Auth::user()->karyawan->id)
             ->whereDate('tanggal', Carbon::today())
             ->first();
+        $absensiPulangHariIni = $absensiHariIni && !empty($absensiHariIni->jam_pulang);
 
-        return view('karyawan.absensi', compact('absensiHariIni'));
+        return view('karyawan.absensi', compact('absensiHariIni', 'absensiPulangHariIni'));
     }
     public function storeAbsensi(Request $request)
     {
@@ -89,8 +91,8 @@ class KaryawanController extends Controller
                 'tanggal'     => $hariIni,
                 'jam_masuk'   => $sekarang->format('H:i:s'),
                 'status'      => $sekarang->gt(Carbon::createFromTime(8, 15))
-                    ? 'terlambat'
-                    : 'hadir'
+                    ? 'Terlambat'
+                    : 'Hadir'
             ]);
 
             return back()->with('success', 'Absen masuk berhasil.');

@@ -7,6 +7,7 @@ use App\Models\HariLibur;
 use App\Models\IzinCuti;
 use App\Models\Karyawan;
 use App\Models\User;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -192,15 +193,39 @@ class AdminController extends Controller
         $bulan  = $request->bulan;
         $divisi = $request->divisi;
 
+        $laporan = $this->buildLaporanAbsensi($bulan, $divisi);
+
+        return view('admin.laporanAbsensi', compact('laporan'));
+    }
+
+    public function exportLaporanAbsensiPdf(Request $request)
+    {
+        $bulan  = $request->bulan;
+        $divisi = $request->divisi;
+
+        $laporan = $this->buildLaporanAbsensi($bulan, $divisi);
+
+        $periode = $bulan
+            ? Carbon::createFromFormat('Y-m', $bulan)->translatedFormat('F Y')
+            : 'Semua Periode';
+
+        $filename = 'laporan-absensi-' . ($bulan ?: now()->format('Y-m')) . '.pdf';
+
+        $pdf = Pdf::loadView('admin.laporanAbsensiPdf', compact('laporan', 'periode', 'bulan', 'divisi'))
+            ->setPaper('a4', 'landscape');
+
+        return $pdf->download($filename);
+    }
+
+    private function buildLaporanAbsensi(?string $bulan, ?string $divisi)
+    {
         $query = Absensi::with('karyawan.user');
 
-        // Filter bulan
         if ($bulan) {
             $query->whereYear('tanggal', substr($bulan, 0, 4))
                 ->whereMonth('tanggal', substr($bulan, 5, 2));
         }
 
-        // Filter divisi (lewat karyawan)
         if ($divisi) {
             $query->whereHas('karyawan', function ($q) use ($divisi) {
                 $q->where('divisi', $divisi);
@@ -209,24 +234,40 @@ class AdminController extends Controller
 
         $absensi = $query->get();
 
-        $laporan = $absensi->groupBy('karyawan_id')->map(function ($items) {
+        return $absensi->groupBy('karyawan_id')->map(function ($items) {
             $karyawan = $items->first()->karyawan;
+
+            $countStatus = function ($records, array $targets) {
+                $targets = array_map('strtolower', $targets);
+
+                return $records->filter(function ($item) use ($targets) {
+                    $status = strtolower((string) $item->status);
+
+                    return in_array($status, $targets, true);
+                })->count();
+            };
+
+            $hadir = $countStatus($items, ['hadir']);
+            $terlambat = $countStatus($items, ['terlambat']);
+            $izin = $countStatus($items, ['izin', 'sakit']);
+            $alfa = $countStatus($items, ['alfa']);
+
+            $totalHari = $hadir + $terlambat + $izin + $alfa;
+            $persen = $totalHari > 0
+                ? round((($hadir + $terlambat) / $totalHari) * 100)
+                : 0;
 
             return [
                 'nik'       => $karyawan->nik,
                 'nama'      => $karyawan->nama,
                 'divisi'    => $karyawan->divisi,
-                'hadir'     => $items->where('status', 'hadir')->count(),
-                'terlambat' => $items->where('status', 'terlambat')->count(),
-                'izin'      => $items->where('status', 'izin')->count(),
-                'alfa'      => $items->where('status', 'alfa')->count(),
-                'persen'    => round(
-                    ($items->where('status', 'hadir')->count() / max($items->count(), 1)) * 100
-                ),
+                'hadir'     => $hadir,
+                'terlambat' => $terlambat,
+                'izin'      => $izin,
+                'alfa'      => $alfa,
+                'persen'    => $persen,
             ];
         })->values();
-
-        return view('admin.laporanAbsensi', compact('laporan'));
     }
     public function hariLibur()
     {
@@ -311,7 +352,7 @@ class AdminController extends Controller
             $user = User::create([
                 'name' => $request->nama,
                 'email' => $request->email,
-                'password' => Hash::make('password123'), // default password
+                'password' => Hash::make('password'), // default password
             ]);
 
             // 2️⃣ buat karyawan

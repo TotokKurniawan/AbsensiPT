@@ -9,13 +9,13 @@
     </div>
 
     <div class="custom-card mb-4">
-        <div class="d-flex justify-content-between align-items-center">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
             <h5 style="color: var(--text-primary); font-weight: 600; margin: 0;">
                 <i class="bi bi-person-badge me-2"></i>Daftar User
             </h5>
-            <a href="/admin/user/create" class="btn btn-primary-custom">
+            {{-- <a href="/admin/user/create" class="btn btn-primary-custom">
                 <i class="bi bi-plus-circle me-2"></i>Tambah User
-            </a>
+            </a> --}}
         </div>
     </div>
 
@@ -28,7 +28,6 @@
                         <th>Email</th>
                         <th>Role</th>
                         <th>Status</th>
-                        <th>Terakhir Login</th>
                         <th>Aksi</th>
                     </tr>
                 </thead>
@@ -73,11 +72,6 @@
                                     <span class="badge-custom badge-danger">Nonaktif</span>
                                 @endif
                             </td>
-
-                            <td>
-                                {{ $user->last_login_at ? $user->last_login_at->format('d M Y, H:i') : '-' }}
-                            </td>
-
                             <td>
                                 <a href="{{ route('admin.user.edit', $user->id) }}" class="btn btn-sm btn-warning-custom"
                                     style="padding: 0.5rem 1rem;">

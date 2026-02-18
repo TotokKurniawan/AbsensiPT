@@ -40,6 +40,8 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     route::get('/admin/laporanAbsensi', [AdminController::class, 'laporanAbsensi'])->name('admin.laporanAbsensi');
     Route::get('/admin/laporan-absensi', [AdminController::class, 'index'])
         ->name('admin.laporan.absensi');
+    Route::get('/admin/laporan-absensi/pdf', [AdminController::class, 'exportLaporanAbsensiPdf'])
+        ->name('admin.laporan.absensi.pdf');
 
     route::get('/admin/hariLibur', [AdminController::class, 'hariLibur'])->name('admin.hariLibur');
     route::get('/admin/hariLibur/{id}/edit', [AdminController::class, 'formEditHariLibur'])->name('admin.formEditHariLibur');

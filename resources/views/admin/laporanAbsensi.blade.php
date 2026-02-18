@@ -39,10 +39,24 @@
             <h5 style="color: var(--text-primary); font-weight: 600; margin: 0;">
                 <i class="bi bi-table me-2"></i>Data Laporan
             </h5>
-            <span style="color: var(--text-secondary); font-size: 0.9rem;">
-                Periode:
-                {{ request('bulan') ? \Carbon\Carbon::createFromFormat('Y-m', request('bulan'))->translatedFormat('F Y') : 'Semua Periode' }}
-            </span>
+            <div class="d-flex align-items-center gap-2">
+                <span style="color: var(--text-secondary); font-size: 0.9rem;">
+                    Periode:
+                    {{ request('bulan') ? \Carbon\Carbon::createFromFormat('Y-m', request('bulan'))->translatedFormat('F Y') : 'Semua Periode' }}
+                </span>
+                <a href="{{ route('admin.laporan.absensi.pdf', request()->query()) }}" class="btn-custom btn-primary-custom"
+                    target="_blank" rel="noopener" aria-label="Export PDF" title="Export PDF"
+                    style="
+                        width: 44px;
+                        height: 44px;
+                        display: inline-flex;
+                        align-items: center;
+                        justify-content: center;
+                        padding: 0;
+                    ">
+                    <i class="bi bi-file-earmark-pdf"></i>
+                </a>
+            </div>
         </div>
 
         <div class="table-responsive">

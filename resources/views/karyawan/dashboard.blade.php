@@ -17,14 +17,6 @@
             <div class="stat-value">{{ $hadir }}</div>
         </div>
 
-        <div class="stat-card warning">
-            <div class="stat-icon">
-                <i class="bi bi-clock-fill"></i>
-            </div>
-            <div class="stat-label">Terlambat</div>
-            <div class="stat-value">{{ $terlambat }}</div>
-        </div>
-
         <div class="stat-card info">
             <div class="stat-icon">
                 <i class="bi bi-file-earmark-check-fill"></i>
@@ -39,6 +31,14 @@
             </div>
             <div class="stat-label">Alfa</div>
             <div class="stat-value">{{ $alfa }}</div>
+        </div>
+
+        <div class="stat-card secondary">
+            <div class="stat-icon">
+                <i class="bi bi-calendar-check-fill"></i>
+            </div>
+            <div class="stat-label">Cuti</div>
+            <div class="stat-value">{{ $cuti }}</div>
         </div>
     </div>
 
